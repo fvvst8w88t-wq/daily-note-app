@@ -2,7 +2,9 @@
   "name": "daily-note-app",
   "version": "1.0.0",
   "scripts": {
-    "build": "echo 'Ready'"
+    "build": "npm run sync",
+    "sync": "node scripts/sync-root.mjs",
+    "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "@capacitor/core": "^6.0.0",
