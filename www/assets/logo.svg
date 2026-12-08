@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Daymark logo for Daily Notes">
+  <defs>
+    <linearGradient id="dm-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7fafe"/>
+      <stop offset="100%" stop-color="#dfe6f1"/>
+    </linearGradient>
+    <linearGradient id="dm-accent" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5b6cff"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <filter id="dm-shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="10" dy="12" stdDeviation="16" flood-color="#94a3b8" flood-opacity="0.45"/>
+      <feDropShadow dx="-8" dy="-8" stdDeviation="14" flood-color="#ffffff" flood-opacity="0.95"/>
+    </filter>
+  </defs>
+
+  <!-- Soft neumorphic squircle tile -->
+  <rect x="36" y="36" width="440" height="440" rx="112" fill="url(#dm-bg)" filter="url(#dm-shadow)" stroke="#ffffff" stroke-opacity="0.7" stroke-width="4"/>
+
+  <!-- Horizon line -->
+  <line x1="116" y1="344" x2="396" y2="344" stroke="url(#dm-accent)" stroke-width="34" stroke-linecap="round" opacity="0.38"/>
+
+  <!-- Rising semicircle resolving into a checkmark -->
+  <path d="M 140 338 A 74 74 0 0 1 286 334 L 376 178" fill="none" stroke="url(#dm-accent)" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
