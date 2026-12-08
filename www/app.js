@@ -137,8 +137,10 @@
     if (!text) return null;
     const validCategories = ["work", "personal"];
     const validTypes = ["in_progress", "urgent", "dependent"];
+    const validRepeats = ["none", "daily", "weekdays", "weekly"];
     const category = validCategories.includes(t.category) ? t.category : "work";
     const type = validTypes.includes(t.type) ? t.type : "in_progress";
+    const repeat = validRepeats.includes(t.repeat) ? t.repeat : "none";
     const completed = Boolean(t.completed);
     return {
       id: String(t.id || uid("todo")),
@@ -146,6 +148,8 @@
       title: text, // backwards compatibility with v1 consumers
       category,
       type,
+      repeat,
+      repeatSourceId: t.repeatSourceId ? String(t.repeatSourceId) : null,
       completed,
       createdAt: typeof t.createdAt === "number" ? t.createdAt : Date.now(),
       completedAt: completed ? (typeof t.completedAt === "number" ? t.completedAt : Date.now()) : null,
@@ -247,6 +251,7 @@
     currentDay: normalizeDayData(null),
     reminders: [],
     templates: [],
+    repeatRules: [],
     settings: {
       theme: "system",
       haptics: true,
@@ -345,7 +350,11 @@
     const savedTemplates = getStorage("templates", null);
     state.templates = Array.isArray(savedTemplates) && savedTemplates.length > 0 ? savedTemplates : DEFAULT_TEMPLATES.slice();
 
+    const savedRules = getStorage("repeat_rules", []);
+    state.repeatRules = Array.isArray(savedRules) ? savedRules.filter((r) => r && r.id && r.text) : [];
+
     state.currentDay = loadDayData(state.selectedDate);
+    ensureRecurringTodosForDate(state.selectedDate, state.currentDay);
 
     // Idempotent non-destructive v2 marker
     const currentVer = getStorage("schema_version", 1);
@@ -364,6 +373,99 @@
 
   function saveReminders() {
     setStorage("reminders", state.reminders);
+  }
+
+  function saveRepeatRules() {
+    setStorage("repeat_rules", state.repeatRules);
+  }
+
+  function ruleMatchesDate(rule, dateStr) {
+    if (!rule || rule.active === false || !rule.repeat || rule.repeat === "none") return false;
+    if (rule.startDate && dateStr < rule.startDate) return false;
+    if (Array.isArray(rule.skippedDates) && rule.skippedDates.includes(dateStr)) return false;
+    const dow = parseLocalDate(dateStr).getDay(); // 0=Sun..6=Sat
+    if (rule.repeat === "daily") return true;
+    if (rule.repeat === "weekdays") return dow >= 1 && dow <= 5;
+    if (rule.repeat === "weekly") return dow === (typeof rule.weekday === "number" ? rule.weekday : parseLocalDate(rule.startDate || dateStr).getDay());
+    return false;
+  }
+
+  function ensureRecurringTodosForDate(dateStr, dayObj) {
+    if (!dayObj || !Array.isArray(state.repeatRules) || state.repeatRules.length === 0) return false;
+    const existingRuleIds = new Set(
+      (dayObj.todos || []).map((t) => t.repeatSourceId).filter(Boolean)
+    );
+    let changed = false;
+    state.repeatRules.forEach((rule) => {
+      if (!ruleMatchesDate(rule, dateStr)) return;
+      if (existingRuleIds.has(rule.id)) return;
+      const clonedSubs = Array.isArray(rule.subtasks)
+        ? rule.subtasks.map((s) => ({ text: String(s.text || ""), completed: false }))
+        : [];
+      const spawned = normalizeTodo({
+        id: uid("todo"),
+        text: rule.text,
+        category: rule.category,
+        type: rule.type,
+        repeat: rule.repeat,
+        repeatSourceId: rule.id,
+        completed: false,
+        createdAt: Date.now(),
+        subtasks: clonedSubs
+      });
+      if (spawned) {
+        dayObj.todos.push(spawned);
+        existingRuleIds.add(rule.id);
+        changed = true;
+      }
+    });
+    if (changed) {
+      saveDayData(dateStr, dayObj);
+    }
+    return changed;
+  }
+
+  function registerRepeatRuleForTodo(todo, startDate) {
+    if (!todo || !todo.repeat || todo.repeat === "none") return;
+    const weekday = parseLocalDate(startDate).getDay();
+    if (todo.repeatSourceId) {
+      const existing = state.repeatRules.find((r) => r.id === todo.repeatSourceId);
+      if (existing) {
+        existing.text = todo.text;
+        existing.category = todo.category;
+        existing.type = todo.type;
+        existing.repeat = todo.repeat;
+        existing.weekday = weekday;
+        existing.active = true;
+        saveRepeatRules();
+        return;
+      }
+    }
+    const ruleId = uid("rep");
+    todo.repeatSourceId = ruleId;
+    state.repeatRules.push({
+      id: ruleId,
+      text: todo.text,
+      category: todo.category,
+      type: todo.type,
+      repeat: todo.repeat,
+      weekday,
+      startDate,
+      subtasks: (todo.subtasks || []).map((s) => ({ text: s.text, completed: false })),
+      skippedDates: [],
+      active: true
+    });
+    saveRepeatRules();
+  }
+
+  function disableRepeatRuleForTodo(todo) {
+    if (!todo || !todo.repeatSourceId) return;
+    const rule = state.repeatRules.find((r) => r.id === todo.repeatSourceId);
+    if (rule) {
+      rule.active = false;
+      saveRepeatRules();
+    }
+    todo.repeat = "none";
   }
 
   /* ========================================================================
@@ -679,6 +781,7 @@
      8. Navigation & Date Switching
      ======================================================================== */
   function flushNotesImmediately() {
+    if (state.activeView !== "notes") return;
     const notesTextarea = document.getElementById("notes-textarea");
     if (!notesTextarea) return;
     if (state.noteMode === "scratchpad") {
@@ -720,13 +823,26 @@
 
   function switchDate(newDateStr) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(newDateStr || ""))) return;
+    const prevDate = state.selectedDate;
     flushNotesImmediately();
     state.selectedDate = newDateStr;
     state.currentDay = loadDayData(newDateStr);
+    ensureRecurringTodosForDate(newDateStr, state.currentDay);
     state.showAllPriorities = false;
     state.lastRingPct = 0;
 
     renderToday();
+    if (newDateStr !== prevDate) {
+      const animClass = newDateStr > prevDate ? "slide-next" : "slide-prev";
+      const stripEl = document.getElementById("day-strip");
+      const dateEl = document.getElementById("greeting-date");
+      [stripEl, dateEl].forEach((el) => {
+        if (!el) return;
+        el.classList.remove("slide-next", "slide-prev");
+        void el.offsetWidth;
+        el.classList.add(animClass);
+      });
+    }
     if (state.activeView === "plan") renderPlan();
     if (state.activeView === "notes") renderNotes();
     if (state.activeView === "review") renderReview();
@@ -986,9 +1102,36 @@
     }
   }
 
+  function updateFilterPillCounts() {
+    const allTodos = state.currentDay.todos || [];
+    const counts = {
+      all: allTodos.length,
+      work: allTodos.filter((t) => t.category === "work").length,
+      personal: allTodos.filter((t) => t.category === "personal").length,
+      urgent: allTodos.filter((t) => t.type === "urgent").length,
+      in_progress: allTodos.filter((t) => t.type === "in_progress").length,
+      dependent: allTodos.filter((t) => t.type === "dependent").length
+    };
+    const labels = {
+      all: "All",
+      work: "💼 Work",
+      personal: "🏠 Personal",
+      urgent: "🔥 Urgent",
+      in_progress: "🔄 In Progress",
+      dependent: "⏳ Dependent"
+    };
+    document.querySelectorAll("#todo-filter-bar [data-filter]").forEach((pill) => {
+      const f = pill.getAttribute("data-filter");
+      const base = labels[f] || f;
+      pill.textContent = counts[f] > 0 ? `${base} (${counts[f]})` : base;
+    });
+  }
+
   function renderTodosOnToday() {
     const list = document.getElementById("today-todo-list");
     if (!list) return;
+
+    updateFilterPillCounts();
 
     const filtered = state.currentDay.todos.filter((t) => {
       if (state.activeTodoFilter === "all") return true;
@@ -999,17 +1142,22 @@
     if (filtered.length === 0) {
       list.innerHTML = `
         <div class="empty-state">
-          <p>${state.activeTodoFilter === "all" ? "No tasks for this day yet." : "No tasks match this filter."}</p>
+          <p>${state.activeTodoFilter === "all" ? "No tasks for this day yet. Add one above!" : "No tasks match this filter."}</p>
           ${state.activeTodoFilter !== "all" ? `<button type="button" class="btn btn-sm" data-action="reset-filter">Show all tasks</button>` : ""}
         </div>
       `;
       return;
     }
 
+    const repeatLabels = { daily: "🔁 Daily", weekdays: "📅 Weekdays", weekly: "🗓️ Weekly" };
+
     list.innerHTML = filtered.map((todo) => {
       const subTotal = (todo.subtasks || []).length;
       const subDone = (todo.subtasks || []).filter((s) => s.completed).length;
       const isExpanded = state.expandedTodos.has(todo.id) || subTotal > 0;
+      const repeatBadge = todo.repeat && todo.repeat !== "none"
+        ? `<span class="badge badge-repeat">${escapeHtml(repeatLabels[todo.repeat] || "🔁 Repeat")}</span>`
+        : "";
 
       const subtasksHtml = (todo.subtasks || []).map((st, idx) => `
         <div class="subtask-row ${st.completed ? "done" : ""}">
@@ -1024,7 +1172,7 @@
       `).join("");
 
       return `
-        <article class="todo-card ${todo.completed ? "completed" : ""}" data-todo-id="${escapeHtml(todo.id)}">
+        <article class="todo-card ${todo.completed ? "completed" : ""}" data-todo-id="${escapeHtml(todo.id)}" data-category="${escapeHtml(todo.category)}" data-type="${escapeHtml(todo.type)}">
           <div class="todo-main-row">
             <button type="button" class="check-well" role="checkbox" aria-checked="${todo.completed ? "true" : "false"}" aria-label="Mark ${escapeHtml(todo.text)} as ${todo.completed ? "incomplete" : "complete"}" data-action="toggle-todo" data-id="${escapeHtml(todo.id)}">
               <svg viewBox="0 0 14 14"><polyline points="2.5 7.5 5.5 10.5 11.5 3.5"/></svg>
@@ -1034,19 +1182,23 @@
               <div class="todo-title">${escapeHtml(todo.text)}</div>
               <div class="todo-badges">
                 <select class="badge badge-${todo.category} badge-select" aria-label="Category for ${escapeHtml(todo.text)}" data-action="change-category" data-id="${escapeHtml(todo.id)}">
-                  <option value="work" ${todo.category === "work" ? "selected" : ""}>Work</option>
-                  <option value="personal" ${todo.category === "personal" ? "selected" : ""}>Personal</option>
+                  <option value="work" ${todo.category === "work" ? "selected" : ""}>💼 Work</option>
+                  <option value="personal" ${todo.category === "personal" ? "selected" : ""}>🏠 Personal</option>
                 </select>
                 <select class="badge badge-${todo.type} badge-select" aria-label="Status for ${escapeHtml(todo.text)}" data-action="change-type" data-id="${escapeHtml(todo.id)}">
-                  <option value="in_progress" ${todo.type === "in_progress" ? "selected" : ""}>In Progress</option>
-                  <option value="urgent" ${todo.type === "urgent" ? "selected" : ""}>Urgent</option>
-                  <option value="dependent" ${todo.type === "dependent" ? "selected" : ""}>Dependent</option>
+                  <option value="in_progress" ${todo.type === "in_progress" ? "selected" : ""}>🔄 In Progress</option>
+                  <option value="urgent" ${todo.type === "urgent" ? "selected" : ""}>🔥 Urgent</option>
+                  <option value="dependent" ${todo.type === "dependent" ? "selected" : ""}>⏳ Dependent</option>
                 </select>
+                ${repeatBadge}
                 ${subTotal > 0 ? `<span class="section-meta">${subDone}/${subTotal} subtasks</span>` : ""}
               </div>
             </div>
 
             <div class="todo-row-actions">
+              <button type="button" class="mini-icon-btn" aria-label="Repeat task to next day" title="Repeat to next day" data-action="repeat-todo" data-id="${escapeHtml(todo.id)}">
+                <svg class="icon"><use href="#icon-repeat"/></svg>
+              </button>
               <button type="button" class="mini-icon-btn" aria-label="Subtasks" title="Add or view subtasks" data-action="toggle-subtask-panel" data-id="${escapeHtml(todo.id)}">
                 <svg class="icon"><use href="#icon-subtask"/></svg>
               </button>
@@ -1253,6 +1405,9 @@
     const dateLabel = document.getElementById("notes-date-label");
     const statusEl = document.getElementById("notes-save-status");
     if (!textarea) return;
+
+    const seg = document.getElementById("notes-segmented");
+    if (seg) seg.setAttribute("data-mode", state.noteMode);
 
     document.querySelectorAll("[data-note-mode]").forEach((btn) => {
       const active = btn.getAttribute("data-note-mode") === state.noteMode;
@@ -1589,20 +1744,29 @@
             <label for="et-text" class="field-label">Task</label>
             <input type="text" id="et-text" class="input-well" value="${escapeHtml(todo.text)}" required data-autofocus>
           </div>
-          <div class="grid-2">
+          <div class="grid-3">
             <div>
               <label for="et-cat" class="field-label">Category</label>
               <select id="et-cat" class="select-well">
-                <option value="work" ${todo.category === "work" ? "selected" : ""}>Work</option>
-                <option value="personal" ${todo.category === "personal" ? "selected" : ""}>Personal</option>
+                <option value="work" ${todo.category === "work" ? "selected" : ""}>💼 Work</option>
+                <option value="personal" ${todo.category === "personal" ? "selected" : ""}>🏠 Personal</option>
               </select>
             </div>
             <div>
               <label for="et-type" class="field-label">Status</label>
               <select id="et-type" class="select-well">
-                <option value="in_progress" ${todo.type === "in_progress" ? "selected" : ""}>In Progress</option>
-                <option value="urgent" ${todo.type === "urgent" ? "selected" : ""}>Urgent</option>
-                <option value="dependent" ${todo.type === "dependent" ? "selected" : ""}>Dependent</option>
+                <option value="in_progress" ${todo.type === "in_progress" ? "selected" : ""}>🔄 In Progress</option>
+                <option value="urgent" ${todo.type === "urgent" ? "selected" : ""}>🔥 Urgent</option>
+                <option value="dependent" ${todo.type === "dependent" ? "selected" : ""}>⏳ Dependent</option>
+              </select>
+            </div>
+            <div>
+              <label for="et-repeat" class="field-label">Repeat</label>
+              <select id="et-repeat" class="select-well">
+                <option value="none" ${(todo.repeat || "none") === "none" ? "selected" : ""}>Once</option>
+                <option value="daily" ${todo.repeat === "daily" ? "selected" : ""}>🔁 Daily</option>
+                <option value="weekdays" ${todo.repeat === "weekdays" ? "selected" : ""}>📅 Weekdays</option>
+                <option value="weekly" ${todo.repeat === "weekly" ? "selected" : ""}>🗓️ Weekly</option>
               </select>
             </div>
           </div>
@@ -1622,6 +1786,13 @@
           todo.title = nextText;
           todo.category = root.querySelector("#et-cat").value;
           todo.type = root.querySelector("#et-type").value;
+          const nextRepeat = root.querySelector("#et-repeat").value;
+          if (nextRepeat === "none") {
+            disableRepeatRuleForTodo(todo);
+          } else {
+            todo.repeat = nextRepeat;
+            registerRepeatRuleForTodo(todo, state.selectedDate);
+          }
           saveState();
           renderToday();
           closeSheet();
@@ -2147,6 +2318,7 @@
         settings: state.settings,
         reminders: state.reminders,
         templates: state.templates,
+        repeatRules: state.repeatRules,
         allDates: state.allSavedDates,
         days
       }
@@ -2201,13 +2373,15 @@
 
     const cleanSettings = container.settings && typeof container.settings === "object" ? container.settings : null;
     const cleanTemplates = Array.isArray(container.templates) ? container.templates : null;
+    const cleanRepeatRules = Array.isArray(container.repeatRules) ? container.repeatRules : null;
 
     return {
       valid: true,
       days: cleanDays,
       reminders: cleanReminders,
       settings: cleanSettings,
-      templates: cleanTemplates
+      templates: cleanTemplates,
+      repeatRules: cleanRepeatRules
     };
   }
 
@@ -2290,6 +2464,10 @@
           if (validated.templates) {
             state.templates = validated.templates;
             setStorage("templates", state.templates);
+          }
+          if (validated.repeatRules) {
+            state.repeatRules = validated.repeatRules;
+            saveRepeatRules();
           }
 
           state.currentDay = loadDayData(state.selectedDate);
@@ -2378,28 +2556,46 @@
       renderCarryOverBanner();
     });
 
-    // Today Quick Add Form
+    // Today Quick Add Form (preserves explicit Category, Status, Repeat selectors + shorthand support)
     document.getElementById("today-quick-add-form")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const input = document.getElementById("today-quick-add-input");
       if (!input || !input.value.trim()) return;
-      const parsed = parseShorthand(input.value.trim(), "task");
+      const rawVal = input.value.trim();
+      const parsed = parseShorthand(rawVal, "task");
+
+      const catSelect = document.getElementById("today-task-category");
+      const typeSelect = document.getElementById("today-task-type");
+      const repeatSelect = document.getElementById("today-task-repeat");
+
+      const hasExplicitCatTag = /#(work|personal)\b/i.test(rawVal);
+      const hasExplicitTypeTag = /!(urgent|dependent|dep|progress|in_progress)\b/i.test(rawVal);
+
+      const category = hasExplicitCatTag ? parsed.category : (catSelect ? catSelect.value : parsed.category);
+      const type = hasExplicitTypeTag ? parsed.type : (typeSelect ? typeSelect.value : parsed.type);
+      const repeat = repeatSelect ? repeatSelect.value : "none";
+
       const newTodo = normalizeTodo({
         id: uid("todo"),
         text: parsed.text,
-        category: parsed.category,
-        type: parsed.type,
+        category,
+        type,
+        repeat,
         completed: false,
         createdAt: Date.now(),
         subtasks: []
       });
       if (!newTodo) return;
+      if (repeat !== "none") {
+        registerRepeatRuleForTodo(newTodo, state.selectedDate);
+      }
       state.currentDay.todos.unshift(newTodo);
       saveState();
       input.value = "";
+      if (repeatSelect) repeatSelect.value = "none";
       triggerHaptic("LIGHT");
       renderToday();
-      showToast("Task added");
+      showToast(repeat !== "none" ? `Repeating task added (${repeat})` : "Task added");
     });
 
     // Filter pills
@@ -2455,16 +2651,55 @@
         saveState();
         triggerHaptic("MEDIUM");
         renderToday();
+      } else if (action === "repeat-todo") {
+        const todo = state.currentDay.todos.find((t) => t.id === id);
+        if (!todo) return;
+        const targetDate = state.selectedDate < todayDateString ? todayDateString : addDays(state.selectedDate, 1);
+        const cloned = normalizeTodo({
+          id: uid("todo"),
+          text: todo.text,
+          category: todo.category,
+          type: todo.type,
+          repeat: "none",
+          completed: false,
+          createdAt: Date.now(),
+          subtasks: (todo.subtasks || []).map((s) => ({ text: s.text, completed: false }))
+        });
+        const targetDay = targetDate === state.selectedDate ? state.currentDay : loadDayData(targetDate);
+        targetDay.todos.unshift(cloned);
+        saveDayData(targetDate, targetDay);
+        triggerHaptic("LIGHT");
+        const label = targetDate === todayDateString ? "Today" : (targetDate === addDays(todayDateString, 1) ? "Tomorrow" : targetDate);
+        showToast(`Repeated to ${label}`, () => {
+          const d = targetDate === state.selectedDate ? state.currentDay : loadDayData(targetDate);
+          d.todos = d.todos.filter((t) => t.id !== cloned.id);
+          saveDayData(targetDate, d);
+          if (targetDate === state.selectedDate) renderToday();
+        });
       } else if (action === "edit-todo") {
         openTaskEditSheet(id);
       } else if (action === "delete-todo") {
         const idx = state.currentDay.todos.findIndex((t) => t.id === id);
         if (idx === -1) return;
         const removed = state.currentDay.todos[idx];
+        if (removed.repeatSourceId) {
+          const rule = state.repeatRules.find((r) => r.id === removed.repeatSourceId);
+          if (rule) {
+            rule.skippedDates = Array.from(new Set([...(rule.skippedDates || []), state.selectedDate]));
+            saveRepeatRules();
+          }
+        }
         state.currentDay.todos.splice(idx, 1);
         saveState();
         renderToday();
         showToast("Task deleted", () => {
+          if (removed.repeatSourceId) {
+            const rule = state.repeatRules.find((r) => r.id === removed.repeatSourceId);
+            if (rule && Array.isArray(rule.skippedDates)) {
+              rule.skippedDates = rule.skippedDates.filter((d) => d !== state.selectedDate);
+              saveRepeatRules();
+            }
+          }
           state.currentDay.todos.splice(idx, 0, removed);
           saveState();
           renderToday();
@@ -2753,13 +2988,14 @@
       reader.readAsText(file);
     });
 
-    // Flush autosave on background/visibility change
+    // Flush autosave on background/visibility change & lock pinch-zoom gestures
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
         flushNotesImmediately();
       }
     });
     window.addEventListener("pagehide", flushNotesImmediately);
+    document.addEventListener("gesturestart", (e) => e.preventDefault());
   }
 
   function toggleReminderComplete(id) {

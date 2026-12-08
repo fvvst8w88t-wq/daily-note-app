@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Daily Notes — A calmer way to plan your day</title>
   <meta name="description" content="Offline-first, private daily planner and notes app.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Daily Notes">
-  <meta name="theme-color" content="#e8edf4" id="meta-theme-color">
+  <meta name="theme-color" content="#e9eef7" id="meta-theme-color">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/icon-32.png">
@@ -22,23 +22,20 @@
     <defs>
       <linearGradient id="daymark-grad" x1="0%" y1="100%" x2="100%" y2="0%">
         <stop offset="0%" stop-color="#5b6cff"/>
-        <stop offset="100%" stop-color="#22d3ee"/>
-      </linearGradient>
-      <linearGradient id="ring-grad" x1="0%" y1="100%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#5b6cff"/>
-        <stop offset="100%" stop-color="#22d3ee"/>
+        <stop offset="55%" stop-color="#22d3ee"/>
+        <stop offset="100%" stop-color="#10b981"/>
       </linearGradient>
     </defs>
 
     <!-- Daymark Brand Logo (Color Gradient) -->
     <symbol id="logo-daymark" viewBox="0 0 64 64">
-      <line x1="14" y1="43" x2="50" y2="43" stroke="url(#daymark-grad)" stroke-width="5" stroke-linecap="round" opacity="0.42"/>
+      <line x1="14" y1="43" x2="50" y2="43" stroke="url(#daymark-grad)" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
       <path d="M 17 42 A 9.5 9.5 0 0 1 36 41.5 L 47.5 22" fill="none" stroke="url(#daymark-grad)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
 
     <!-- Daymark Monochrome Mark -->
     <symbol id="logo-daymark-mono" viewBox="0 0 64 64">
-      <line x1="14" y1="43" x2="50" y2="43" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity="0.42"/>
+      <line x1="14" y1="43" x2="50" y2="43" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
       <path d="M 17 42 A 9.5 9.5 0 0 1 36 41.5 L 47.5 22" fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
 
@@ -115,6 +112,12 @@
     <symbol id="icon-flame" viewBox="0 0 24 24">
       <path d="M12 2c1 4-2 6-2 9a4 4 0 0 0 8 0c0-3-2-5-2-7 3 2 5 5 5 9a9 9 0 1 1-18 0c0-4 3-8 9-11Z"/>
     </symbol>
+    <symbol id="icon-repeat" viewBox="0 0 24 24">
+      <path d="M17 2l4 4-4 4"/>
+      <path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
+      <path d="M7 22l-4-4 4-4"/>
+      <path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+    </symbol>
   </svg>
 
   <!-- App Header -->
@@ -149,25 +152,25 @@
 
     <!-- ==================== TAB 1: TODAY ==================== -->
     <section id="view-today" class="view-panel active" role="tabpanel" aria-labelledby="tab-today">
-      <div class="nm-card stagger-in" id="today-hero-card">
+      <div class="nm-card hero-card stagger-in" id="today-hero-card">
         <div class="hero-greeting-row">
           <div>
             <h1 class="greeting-title" id="greeting-title">Good morning</h1>
             <p class="greeting-date" id="greeting-date">Today</p>
           </div>
-          <button type="button" class="btn btn-sm hidden" id="jump-today-btn">Today</button>
+          <button type="button" class="btn btn-primary btn-sm hidden" id="jump-today-btn">Back to Today</button>
         </div>
 
         <div class="date-strip-bar" id="date-strip-bar">
-          <button type="button" class="icon-btn" id="prev-day-btn" aria-label="Previous day" title="Previous day">
+          <button type="button" class="icon-btn strip-arrow" id="prev-day-btn" aria-label="Previous day" title="Previous day">
             <svg class="icon"><use href="#icon-chevron-left"/></svg>
           </button>
           <div class="day-strip" id="day-strip" role="group" aria-label="Week day selector"></div>
-          <button type="button" class="icon-btn" id="next-day-btn" aria-label="Next day" title="Next day">
+          <button type="button" class="icon-btn strip-arrow" id="next-day-btn" aria-label="Next day" title="Next day">
             <svg class="icon"><use href="#icon-chevron-right"/></svg>
           </button>
           <div class="date-picker-wrap">
-            <button type="button" class="icon-btn" aria-label="Pick any calendar date" title="Choose date">
+            <button type="button" class="icon-btn strip-arrow" aria-label="Pick any calendar date" title="Choose date">
               <svg class="icon"><use href="#icon-plan"/></svg>
             </button>
             <input type="date" id="native-date-input" class="date-picker-native" aria-label="Jump to date">
@@ -176,15 +179,15 @@
       </div>
 
       <!-- Viewing Past/Future Banner -->
-      <div class="banner hidden" id="date-context-banner" role="status">
+      <div class="banner banner-info hidden" id="date-context-banner" role="status">
         <span id="date-context-text">Viewing past date</span>
         <div class="banner-actions">
-          <button type="button" class="btn btn-sm" id="banner-today-btn">Return to Today</button>
+          <button type="button" class="btn btn-primary btn-sm" id="banner-today-btn">Return to Today</button>
         </div>
       </div>
 
       <!-- Carry-Over Banner (Yesterday's unfinished tasks) -->
-      <div class="banner hidden" id="carryover-banner" role="region" aria-label="Unfinished tasks from yesterday">
+      <div class="banner banner-warm hidden" id="carryover-banner" role="region" aria-label="Unfinished tasks from yesterday">
         <span id="carryover-text">Unfinished tasks from yesterday</span>
         <div class="banner-actions">
           <button type="button" class="btn btn-primary btn-sm" id="carryover-move-btn">Move to today</button>
@@ -203,7 +206,8 @@
               <defs>
                 <linearGradient id="progress-ring-grad" x1="0%" y1="100%" x2="100%" y2="0%">
                   <stop offset="0%" stop-color="#5b6cff"/>
-                  <stop offset="100%" stop-color="#22d3ee"/>
+                  <stop offset="55%" stop-color="#22d3ee"/>
+                  <stop offset="100%" stop-color="#10b981"/>
                 </linearGradient>
               </defs>
               <circle class="ring-track" cx="34" cy="34" r="27"/>
@@ -219,7 +223,7 @@
 
         <div class="nm-card next-up-card" id="next-up-card">
           <div class="next-up-top">
-            <span class="section-meta">Next up</span>
+            <span class="section-meta accent-label">Next up</span>
             <span class="countdown-pill hidden" id="next-up-countdown">In 30m</span>
           </div>
           <div id="next-up-body">
@@ -233,11 +237,12 @@
       </div>
 
       <!-- Due / Active Reminders Surface on Today -->
-      <div class="nm-card stagger-in hidden" id="today-reminders-card">
+      <div class="nm-card reminders-tint stagger-in hidden" id="today-reminders-card">
         <div class="section-head">
           <h2 class="section-title">
+            <span class="title-dot dot-danger" aria-hidden="true"></span>
             <svg class="icon" style="color: var(--danger);"><use href="#icon-bell"/></svg>
-            Reminders
+            Pinned Reminders
           </h2>
           <button type="button" class="btn btn-sm" id="today-view-plan-btn">Manage</button>
         </div>
@@ -245,40 +250,72 @@
       </div>
 
       <!-- Top Priorities -->
-      <div class="nm-card stagger-in">
+      <div class="nm-card priorities-tint stagger-in">
         <div class="section-head">
           <h2 class="section-title">
             <svg class="icon" style="color: var(--warning);"><use href="#icon-star"/></svg>
             Top Priorities
           </h2>
-          <button type="button" class="btn btn-sm" id="add-priority-quick-btn">+ Add</button>
+          <button type="button" class="btn btn-sm" id="add-priority-quick-btn">+ Priority</button>
         </div>
         <div id="today-priorities-list"></div>
         <button type="button" class="btn btn-sm mt-2 hidden" id="toggle-all-priorities-btn">Show all priorities</button>
       </div>
 
-      <!-- Today's Tasks -->
-      <div class="nm-card stagger-in">
+      <!-- Add Daily To-Do Card (Preserves Classic Format + Repeat Option) -->
+      <div class="nm-card add-todo-card stagger-in">
         <div class="section-head">
-          <h2 class="section-title">Tasks</h2>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <button type="button" class="btn btn-sm" id="open-templates-btn" title="Insert from template">Templates</button>
-          </div>
+          <h2 class="section-title">
+            <span class="title-dot dot-accent" aria-hidden="true"></span>
+            Add Daily To-Do
+          </h2>
+          <button type="button" class="btn btn-sm" id="open-templates-btn" title="Insert from template">Templates</button>
         </div>
 
-        <form id="today-quick-add-form" class="inline-add-form">
-          <label for="today-quick-add-input" class="sr-only">Quick add task</label>
-          <input type="text" id="today-quick-add-input" class="input-well flex-1" placeholder="Add a task… (#work !urgent)" autocomplete="off">
-          <button type="submit" class="btn btn-primary">Add</button>
-        </form>
+        <form id="today-quick-add-form" class="stack-2">
+          <label for="today-quick-add-input" class="sr-only">Task description</label>
+          <input type="text" id="today-quick-add-input" class="input-well" placeholder="Task description…" autocomplete="off">
 
+          <div class="grid-3">
+            <div>
+              <label for="today-task-category" class="field-label">Category</label>
+              <select id="today-task-category" class="select-well">
+                <option value="work">💼 Work</option>
+                <option value="personal">🏠 Personal</option>
+              </select>
+            </div>
+            <div>
+              <label for="today-task-type" class="field-label">Status</label>
+              <select id="today-task-type" class="select-well">
+                <option value="in_progress">🔄 In Progress</option>
+                <option value="urgent">🔥 Urgent</option>
+                <option value="dependent">⏳ Dependent</option>
+              </select>
+            </div>
+            <div>
+              <label for="today-task-repeat" class="field-label">Repeat</label>
+              <select id="today-task-repeat" class="select-well">
+                <option value="none">Once</option>
+                <option value="daily">🔁 Daily</option>
+                <option value="weekdays">📅 Weekdays</option>
+                <option value="weekly">🗓️ Weekly</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">Add Task</button>
+        </form>
+      </div>
+
+      <!-- Filter Pills & Task List (Directly on Soft Canvas, No Nested Card Clutter) -->
+      <div class="tasks-stream stagger-in">
         <div class="pill-row" id="todo-filter-bar" role="group" aria-label="Filter tasks">
           <button type="button" class="pill active" data-filter="all">All</button>
-          <button type="button" class="pill" data-filter="work">Work</button>
-          <button type="button" class="pill" data-filter="personal">Personal</button>
-          <button type="button" class="pill" data-filter="urgent">Urgent</button>
-          <button type="button" class="pill" data-filter="in_progress">In Progress</button>
-          <button type="button" class="pill" data-filter="dependent">Dependent</button>
+          <button type="button" class="pill pill-work" data-filter="work">💼 Work</button>
+          <button type="button" class="pill pill-personal" data-filter="personal">🏠 Personal</button>
+          <button type="button" class="pill pill-urgent" data-filter="urgent">🔥 Urgent</button>
+          <button type="button" class="pill pill-progress" data-filter="in_progress">🔄 In Progress</button>
+          <button type="button" class="pill pill-dependent" data-filter="dependent">⏳ Dependent</button>
         </div>
 
         <div id="today-todo-list"></div>
@@ -287,11 +324,11 @@
 
     <!-- ==================== TAB 2: PLAN ==================== -->
     <section id="view-plan" class="view-panel" role="tabpanel" aria-labelledby="tab-plan">
-      <div class="nm-card stagger-in">
+      <div class="nm-card reminders-tint stagger-in">
         <div class="section-head">
           <h2 class="section-title">
             <svg class="icon" style="color: var(--danger);"><use href="#icon-bell"/></svg>
-            Reminders
+            Don't Forget Reminders
           </h2>
           <span class="section-meta">Always visible until done</span>
         </div>
@@ -320,13 +357,14 @@
       <div class="nm-card stagger-in">
         <div class="section-head">
           <div>
-            <h2 class="section-title">Notes</h2>
+            <h2 class="section-title">Notes &amp; Journal</h2>
             <span class="section-meta" id="notes-date-label">Today</span>
           </div>
-          <span class="section-meta" id="notes-save-status" aria-live="polite">Saved</span>
+          <span class="badge badge-personal" id="notes-save-status" aria-live="polite">Saved</span>
         </div>
 
-        <div class="segmented mb-3" role="tablist" aria-label="Note mode">
+        <div class="segmented mb-3" role="tablist" aria-label="Note mode" data-mode="scratchpad" id="notes-segmented">
+          <div class="seg-thumb" aria-hidden="true"></div>
           <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-note-mode="scratchpad" id="seg-scratchpad">Scratchpad</button>
           <button type="button" class="seg-btn" role="tab" aria-selected="false" data-note-mode="journal" id="seg-journal">Journal</button>
         </div>
@@ -356,19 +394,19 @@
             <svg class="icon" style="color: var(--warning);"><use href="#icon-flame"/></svg>
             Consistency &amp; Stats
           </h2>
-          <span class="badge badge-work" id="streak-badge">0 day streak</span>
+          <span class="badge badge-in_progress" id="streak-badge">0 day streak</span>
         </div>
 
         <div class="stats-grid">
-          <div class="stat-tile">
+          <div class="stat-tile stat-accent">
             <div class="stat-val" id="stat-today">0/0</div>
             <div class="stat-label">Today</div>
           </div>
-          <div class="stat-tile">
+          <div class="stat-tile stat-teal">
             <div class="stat-val" id="stat-week">0</div>
             <div class="stat-label">This Week</div>
           </div>
-          <div class="stat-tile">
+          <div class="stat-tile stat-violet">
             <div class="stat-val" id="stat-alltime">0</div>
             <div class="stat-label">All Time</div>
           </div>
@@ -378,13 +416,13 @@
         <div class="week-strip" id="review-week-strip"></div>
       </div>
 
-      <div class="nm-card stagger-in" id="weekly-review-card">
+      <div class="nm-card hero-card stagger-in" id="weekly-review-card">
         <div class="section-head">
           <h2 class="section-title">Weekly Review</h2>
           <span class="section-meta" id="weekly-review-range">This week</span>
         </div>
         <p class="text-sm text-muted mb-3" id="weekly-review-summary"></p>
-        <button type="button" class="btn btn-sm" id="start-weekly-reflection-btn">Write weekly reflection</button>
+        <button type="button" class="btn btn-primary btn-sm" id="start-weekly-reflection-btn">Write weekly reflection</button>
       </div>
 
       <div class="nm-card stagger-in">
@@ -400,7 +438,7 @@
           <h2 class="section-title">Backup &amp; Settings</h2>
         </div>
         <div class="stack-2">
-          <button type="button" class="btn" id="review-export-btn">Export JSON Backup</button>
+          <button type="button" class="btn btn-primary" id="review-export-btn">Export JSON Backup</button>
           <button type="button" class="btn" id="review-import-btn">Import JSON Backup</button>
           <button type="button" class="btn" id="review-settings-btn">Preferences &amp; About</button>
         </div>
