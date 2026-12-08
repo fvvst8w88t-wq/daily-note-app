@@ -2,1612 +2,463 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Daily Planner & Notes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Daily Notes — A calmer way to plan your day</title>
+  <meta name="description" content="Offline-first, private daily planner and notes app.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Daily Planner">
-  <meta name="theme-color" content="#2563eb">
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-subtle: #f1f5f9;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --accent: #8b5cf6;
-      --radius: 10px;
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    [data-theme="dark"] {
-      --bg: #090d16;
-      --surface: #131b2e;
-      --surface-subtle: #1c2744;
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;w
-      --border: #233154;
-      --primary: #3b82f6;
-      --primary-hover: #60a5fa;
-      --danger: #f87171;
-      --warning: #fbbf24;
-      --accent: #a78bfa;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: var(--font);
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.4;
-      font-size: 15px;
-      padding-bottom: 72px; /* space for bottom nav on mobile */
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .app-header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .app-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .icon-btn {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      color: var(--text);
-      width: 36px;
-      height: 36px;
-      border-radius: var(--radius);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 1rem;
-      touch-action: manipulation;
-    }
-
-    .icon-btn:active {
-      transform: scale(0.96);
-    }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: flex;
-      overflow-x: auto;
-      z-index: 50;
-      scrollbar-width: none;
-    }
-    .bottom-nav::-webkit-scrollbar {
-      display: none;
-    }
-
-    .nav-tab {
-      flex: 1;
-      min-width: 60px;
-      padding: 8px 4px 6px 4px;
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 0.72rem;
-      font-weight: 500;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .nav-tab .tab-icon {
-      font-size: 1.15rem;
-    }
-
-    .nav-tab.active {
-      color: var(--primary);
-      font-weight: 700;
-    }
-
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 12px 14px;
-    }
-
-    .section-view {
-      display: none;
-    }
-    .section-view.active {
-      display: block;
-      animation: fadeIn 0.15s ease-out;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-    }
-
-    .card-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .input-field, select, textarea {
-      width: 100%;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 14px;
-      color: var(--text);
-      outline: none;
-      font-family: inherit;
-    }
-
-    .input-field:focus, select:focus, textarea:focus {
-      border-color: var(--primary);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 9px 14px;
-      background: var(--primary);
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      gap: 6px;
-      touch-action: manipulation;
-    }
-    .btn:active {
-      opacity: 0.9;
-      transform: scale(0.98);
-    }
-
-    .btn-secondary {
-      background: var(--surface-subtle);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: white;
-    }
-
-    .btn-sm {
-      padding: 4px 8px;
-      font-size: 12px;
-      border-radius: 6px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 2px 7px;
-      font-size: 11px;
-      font-weight: 600;
-      border-radius: 999px;
-      text-transform: capitalize;
-    }
-    .badge-work { background: rgba(37, 99, 235, 0.15); color: #2563eb; }
-    .badge-personal { background: rgba(16, 185, 129, 0.15); color: #10b981; }
-    .badge-urgent { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
-    .badge-in_progress { background: rgba(245, 158, 11, 0.15); color: #d97706; }
-    .badge-dependent { background: rgba(139, 92, 246, 0.15); color: #8b5cf6; }
-
-    .badge-select {
-      appearance: none;
-      -webkit-appearance: none;
-      -moz-appearance: none;
-      border: 1px solid transparent;
-      outline: none;
-      cursor: pointer;
-      font-family: inherit;
-      line-height: 1.2;
-      padding: 2px 8px;
-      transition: all 0.15s ease;
-    }
-    .badge-select:hover, .badge-select:focus {
-      border-color: currentColor;
-      box-shadow: 0 0 0 1px currentColor;
-    }
-    .badge-select option {
-      background: var(--surface);
-      color: var(--text);
-      font-size: 13px;
-    }
-
-    .todo-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 10px 12px;
-      margin-bottom: 8px;
-    }
-
-    .todo-header {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .todo-checkbox {
-      margin-top: 3px;
-      width: 17px;
-      height: 17px;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-
-    .todo-text-wrap {
-      flex: 1;
-    }
-
-    .todo-title {
-      font-weight: 600;
-      font-size: 14px;
-      word-break: break-word;
-    }
-
-    .todo-completed .todo-title {
-      text-decoration: line-through;
-      color: var(--text-muted);
-    }
-
-    .todo-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-top: 5px;
-    }
-
-    .todo-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .subtasks-container {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-      padding-left: 20px;
-    }
-
-    .subtask-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 4px;
-      font-size: 13px;
-    }
-
-    .subtask-completed {
-      text-decoration: line-through;
-      color: var(--text-muted);
-    }
-
-    .subtask-input-row {
-      display: flex;
-      gap: 4px;
-      margin-top: 6px;
-    }
-
-    .filter-bar {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 10px;
-      scrollbar-width: none;
-    }
-    .filter-bar::-webkit-scrollbar { display: none; }
-
-    .filter-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 12px;
-      font-weight: 500;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .filter-pill.active {
-      background: var(--primary);
-      color: white;
-      border-color: var(--primary);
-    }
-
-    .priority-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      margin-bottom: 6px;
-    }
-
-    .star-btn {
-      background: none;
-      border: none;
-      font-size: 18px;
-      color: var(--border);
-      cursor: pointer;
-    }
-    .star-btn.starred {
-      color: #f59e0b;
-    }
-
-    .reminder-card {
-      border-left: 4px solid var(--danger);
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    #toast {
-      position: fixed;
-      top: 54px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.95);
-      color: white;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 12px;
-      z-index: 100;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-    }
-    #toast.show {
-      opacity: 1;
-    }
-    /* Date Navigation Bar */
-    .date-bar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 8px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      position: sticky;
-      top: 57px;
-      z-index: 35;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-    }
-
-    .date-nav-group {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .date-display-box {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-      color: var(--text);
-    }
-
-    .date-display-box:hover {
-      border-color: var(--primary);
-    }
-
-    .date-picker-native {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      cursor: pointer;
-    }
-
-    .past-banner {
-      display: none;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e40af;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      margin-bottom: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    [data-theme="dark"] .past-banner {
-      background: #172554;
-      border-color: #1e3a8a;
-      color: #93c5fd;
-    }
-
-    .past-banner.show {
-      display: flex;
-    }
-
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(0, 0, 0, 0.45);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      width: 100%;
-      max-width: 440px;
-      max-height: 80vh;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-      overflow: hidden;
-    }
-
-    .modal-header {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      font-size: 15px;
-    }
-
-    .modal-body {
-      padding: 12px 16px;
-      overflow-y: auto;
-      flex: 1;
-    }
-
-    .date-history-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 8px;
-      cursor: pointer;
-      background: var(--surface);
-      transition: background 0.15s ease;
-    }
-
-    .date-history-item:hover {
-      background: var(--surface-subtle);
-      border-color: var(--primary);
-    }
-
-    .date-history-item.current-active {
-      border-color: var(--primary);
-      background: rgba(37, 99, 235, 0.08);
-    }
-  </style>
+  <meta name="apple-mobile-web-app-title" content="Daily Notes">
+  <meta name="theme-color" content="#e8edf4" id="meta-theme-color">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <!-- Inline SVG Symbol Sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
+    <defs>
+      <linearGradient id="daymark-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#5b6cff"/>
+        <stop offset="100%" stop-color="#22d3ee"/>
+      </linearGradient>
+      <linearGradient id="ring-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#5b6cff"/>
+        <stop offset="100%" stop-color="#22d3ee"/>
+      </linearGradient>
+    </defs>
 
+    <!-- Daymark Brand Logo (Color Gradient) -->
+    <symbol id="logo-daymark" viewBox="0 0 64 64">
+      <line x1="14" y1="43" x2="50" y2="43" stroke="url(#daymark-grad)" stroke-width="5" stroke-linecap="round" opacity="0.42"/>
+      <path d="M 17 42 A 9.5 9.5 0 0 1 36 41.5 L 47.5 22" fill="none" stroke="url(#daymark-grad)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <!-- Daymark Monochrome Mark -->
+    <symbol id="logo-daymark-mono" viewBox="0 0 64 64">
+      <line x1="14" y1="43" x2="50" y2="43" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity="0.42"/>
+      <path d="M 17 42 A 9.5 9.5 0 0 1 36 41.5 L 47.5 22" fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <!-- UI Icons (24px grid, 1.8px stroke, round caps) -->
+    <symbol id="icon-today" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+    </symbol>
+    <symbol id="icon-plan" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="18" rx="3"/>
+      <path d="M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h6"/>
+    </symbol>
+    <symbol id="icon-notes" viewBox="0 0 24 24">
+      <path d="M12 20h9"/>
+      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+    </symbol>
+    <symbol id="icon-review" viewBox="0 0 24 24">
+      <path d="M3 3v18h18"/>
+      <path d="M7 15l4-4 3 3 5-6"/>
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14"/>
+    </symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7"/>
+      <path d="M21 21l-4.35-4.35"/>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+    </symbol>
+    <symbol id="icon-theme" viewBox="0 0 24 24">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+    </symbol>
+    <symbol id="icon-chevron-left" viewBox="0 0 24 24">
+      <path d="M15 18l-6-6 6-6"/>
+    </symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24">
+      <path d="M9 18l6-6-6-6"/>
+    </symbol>
+    <symbol id="icon-star" viewBox="0 0 24 24">
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+    </symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24">
+      <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+    </symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24">
+      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+      <path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z"/>
+    </symbol>
+    <symbol id="icon-bell" viewBox="0 0 24 24">
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+      <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v5l3 3"/>
+    </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="13" height="13" rx="2"/>
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+    </symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24">
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+      <path d="M15 3h6v6M10 14L21 3"/>
+    </symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24">
+      <path d="M18 6L6 18M6 6l12 12"/>
+    </symbol>
+    <symbol id="icon-subtask" viewBox="0 0 24 24">
+      <path d="M4 6h16M4 12h10M4 18h10"/>
+      <path d="M17 14l2 2 4-4"/>
+    </symbol>
+    <symbol id="icon-flame" viewBox="0 0 24 24">
+      <path d="M12 2c1 4-2 6-2 9a4 4 0 0 0 8 0c0-3-2-5-2-7 3 2 5 5 5 9a9 9 0 1 1-18 0c0-4 3-8 9-11Z"/>
+    </symbol>
+  </svg>
+
+  <!-- App Header -->
   <header class="app-header">
-    <div class="app-title">
-      <span>⚡</span>
-      <span id="header-date">Daily Planner</span>
-    </div>
-    <div class="header-actions">
-      <button class="icon-btn" id="history-modal-btn" title="Note History by Date" aria-label="Browse Past Dates">📜</button>
-      <button class="icon-btn" id="theme-btn" title="Toggle Dark/Light" aria-label="Toggle Theme">🌓</button>
-      <button class="icon-btn" id="backup-btn" title="Export / Backup" aria-label="Export Data">💾</button>
+    <div class="header-inner">
+      <div class="brand-lockup">
+        <div class="brand-mark-wrap cold-launch" id="brand-mark-wrap" aria-hidden="true">
+          <svg class="brand-mark"><use href="#logo-daymark"/></svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-wordmark">Daily Notes</span>
+          <span class="brand-subtitle" id="header-subtitle">A calmer way to plan your day</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="open-search-btn" aria-label="Search across tasks, notes, and events" title="Search">
+          <svg class="icon"><use href="#icon-search"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="quick-theme-btn" aria-label="Toggle color theme" title="Toggle theme">
+          <svg class="icon"><use href="#icon-theme"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="open-settings-btn" aria-label="Open settings and backups" title="Settings">
+          <svg class="icon"><use href="#icon-settings"/></svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- Interactive Date Switcher Bar -->
-  <div class="date-bar">
-    <div class="date-nav-group">
-      <button class="icon-btn" id="prev-day-btn" title="Previous Day" style="width: 32px; height: 32px; font-size: 12px;">◀</button>
-      <div class="date-display-box" title="Tap to select any date">
-        <span style="font-size: 14px;">📅</span>
-        <span id="current-date-label">Today</span>
-        <input type="date" id="native-date-input" class="date-picker-native">
-      </div>
-      <button class="icon-btn" id="next-day-btn" title="Next Day" style="width: 32px; height: 32px; font-size: 12px;">▶</button>
-    </div>
-    <div style="display: flex; gap: 6px; align-items: center;">
-      <button class="btn btn-secondary btn-sm" id="today-jump-btn" style="display: none;">Today</button>
-    </div>
-  </div>
+  <!-- Main Content -->
+  <main class="app-main" id="app-main">
 
-  <!-- Past Date Banner -->
-  <div class="container" style="padding-top: 8px; padding-bottom: 0;">
-    <div class="past-banner" id="past-date-banner">
-      <span id="past-banner-text">📅 Viewing past date</span>
-      <button class="btn btn-sm btn-secondary" onclick="jumpToToday()" style="padding: 2px 8px; font-size: 11px;">Return to Today</button>
-    </div>
-  </div>
-
-  <!-- History by Date Modal -->
-  <div class="modal-overlay" id="history-modal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span>📖 Notes & History by Date</span>
-        <button class="btn btn-secondary btn-sm" id="close-history-btn">✕</button>
-      </div>
-      <div class="modal-body" id="history-modal-list">
-        <!-- Injected dynamically -->
-      </div>
-    </div>
-  </div>
-
-  <div id="toast">Saved</div>
-
-  <main class="container">
-
-    <section id="view-todos" class="section-view active">
-      <div class="card">
-        <div class="card-title">Add Daily To-Do</div>
-        <form id="todo-form">
-          <input type="text" id="todo-input" class="input-field" placeholder="Task description..." required style="margin-bottom: 8px;">
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
-            <div>
-              <label style="font-size: 11px; color: var(--text-muted);">Category</label>
-              <select id="todo-category">
-                <option value="work">💼 Work</option>
-                <option value="personal">🏠 Personal</option>
-              </select>
-            </div>
-            <div>
-              <label style="font-size: 11px; color: var(--text-muted);">Status / Type</label>
-              <select id="todo-type">
-                <option value="in_progress">🔄 In Progress</option>
-                <option value="urgent">🔥 Urgent</option>
-                <option value="dependent">⏳ Dependent</option>
-              </select>
-            </div>
-          </div>
-          <button type="submit" class="btn" style="width: 100%;">Add Task</button>
-        </form>
-      </div>
-
-      <div class="filter-bar">
-        <button class="filter-pill active" data-filter="all">All</button>
-        <button class="filter-pill" data-filter="work">💼 Work</button>
-        <button class="filter-pill" data-filter="personal">🏠 Personal</button>
-        <button class="filter-pill" data-filter="urgent">🔥 Urgent</button>
-        <button class="filter-pill" data-filter="in_progress">🔄 In Progress</button>
-        <button class="filter-pill" data-filter="dependent">⏳ Dependent</button>
-      </div>
-
-      <div id="todo-list"></div>
-    </section>
-
-    <section id="view-priorities" class="section-view">
-      <div class="card">
-        <div class="card-title">Top Priority Checklist</div>
-        <form id="priority-form" style="display: flex; gap: 6px;">
-          <input type="text" id="priority-input" class="input-field" placeholder="What must get done today?" required>
-          <button type="submit" class="btn">Add</button>
-        </form>
-      </div>
-      <div id="priority-list"></div>
-    </section>
-
-    <section id="view-time" class="section-view">
-      <div class="card">
-        <div class="card-title">Add Timed Event</div>
-        <form id="event-form">
-          <input type="text" id="event-title" class="input-field" placeholder="Event or meeting title..." required style="margin-bottom: 8px;">
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
-            <div>
-              <label style="font-size: 11px; color: var(--text-muted);">Date</label>
-              <input type="date" id="event-date" class="input-field" required>
-            </div>
-            <div>
-              <label style="font-size: 11px; color: var(--text-muted);">Start Time</label>
-              <input type="time" id="event-time" class="input-field" required>
-            </div>
-          </div>
-          <input type="text" id="event-desc" class="input-field" placeholder="Notes or location (optional)" style="margin-bottom: 10px;">
-          <button type="submit" class="btn" style="width: 100%;">Schedule Event</button>
-        </form>
-      </div>
-
-      <div class="card-title" style="margin-top: 14px;">Today's & Upcoming Schedule</div>
-      <div id="event-list"></div>
-    </section>
-
-    <section id="view-reminders" class="section-view">
-      <div class="card">
-        <div class="card-title">Don't Forget!</div>
-        <form id="reminder-form" style="display: flex; gap: 6px; margin-bottom: 6px;">
-          <input type="text" id="reminder-input" class="input-field" placeholder="Crucial thing not to overlook..." required>
-          <button type="submit" class="btn btn-danger">Pin</button>
-        </form>
-        <p style="font-size: 12px; color: var(--text-muted);">High-visibility memos that stay visible until completed.</p>
-      </div>
-      <div id="reminder-list"></div>
-    </section>
-
-    <section id="view-notes" class="section-view">
-      <div class="card">
-        <div class="card-title">
-          <span>Quick Scratchpad</span>
-          <span id="notes-date-tag" style="font-size: 11px; font-weight: normal; color: var(--primary);">Today</span>
-        </div>
-        <textarea id="quick-note-pad" rows="12" class="input-field" placeholder="Jot down quick thoughts, phone numbers, or links here... (Auto-saves continuously)" style="font-size: 14px; line-height: 1.5;"></textarea>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
-          <span id="scratch-status" style="font-size: 11px; color: var(--text-muted);">Auto-saved</span>
-          <button class="btn btn-secondary btn-sm" id="clear-scratch-btn">Clear</button>
-        </div>
-      </div>
-    </section>
-
-    <section id="view-journal" class="section-view">
-      <div class="card">
-        <div class="card-title">
+    <!-- ==================== TAB 1: TODAY ==================== -->
+    <section id="view-today" class="view-panel active" role="tabpanel" aria-labelledby="tab-today">
+      <div class="nm-card stagger-in" id="today-hero-card">
+        <div class="hero-greeting-row">
           <div>
-            <span>Journal & Reflection</span>
-            <div id="journal-date-tag" style="font-size: 11px; font-weight: normal; color: var(--primary);">Today</div>
+            <h1 class="greeting-title" id="greeting-title">Good morning</h1>
+            <p class="greeting-date" id="greeting-date">Today</p>
           </div>
-          <button class="btn btn-secondary btn-sm" id="insert-journal-time-btn">Insert Time</button>
+          <button type="button" class="btn btn-sm hidden" id="jump-today-btn">Today</button>
         </div>
-        <textarea id="journal-pad" rows="14" class="input-field" placeholder="Write freely without distraction. Auto-saves directly on your phone..." style="font-size: 15px; line-height: 1.6;"></textarea>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
-          <span id="journal-stats" style="font-size: 12px; color: var(--text-muted);">0 words • 0 characters</span>
-          <button class="btn btn-secondary btn-sm" id="copy-journal-btn">Copy All</button>
+
+        <div class="date-strip-bar" id="date-strip-bar">
+          <button type="button" class="icon-btn" id="prev-day-btn" aria-label="Previous day" title="Previous day">
+            <svg class="icon"><use href="#icon-chevron-left"/></svg>
+          </button>
+          <div class="day-strip" id="day-strip" role="group" aria-label="Week day selector"></div>
+          <button type="button" class="icon-btn" id="next-day-btn" aria-label="Next day" title="Next day">
+            <svg class="icon"><use href="#icon-chevron-right"/></svg>
+          </button>
+          <div class="date-picker-wrap">
+            <button type="button" class="icon-btn" aria-label="Pick any calendar date" title="Choose date">
+              <svg class="icon"><use href="#icon-plan"/></svg>
+            </button>
+            <input type="date" id="native-date-input" class="date-picker-native" aria-label="Jump to date">
+          </div>
+        </div>
+      </div>
+
+      <!-- Viewing Past/Future Banner -->
+      <div class="banner hidden" id="date-context-banner" role="status">
+        <span id="date-context-text">Viewing past date</span>
+        <div class="banner-actions">
+          <button type="button" class="btn btn-sm" id="banner-today-btn">Return to Today</button>
+        </div>
+      </div>
+
+      <!-- Carry-Over Banner (Yesterday's unfinished tasks) -->
+      <div class="banner hidden" id="carryover-banner" role="region" aria-label="Unfinished tasks from yesterday">
+        <span id="carryover-text">Unfinished tasks from yesterday</span>
+        <div class="banner-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="carryover-move-btn">Move to today</button>
+          <button type="button" class="btn btn-sm" id="carryover-review-btn">Review</button>
+          <button type="button" class="mini-icon-btn" id="carryover-dismiss-btn" aria-label="Dismiss carry-over prompt">
+            <svg class="icon"><use href="#icon-x"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Bento: Progress Ring + Next Up Event -->
+      <div class="summary-grid stagger-in">
+        <div class="nm-card progress-card" id="progress-card">
+          <div class="ring-wrap" aria-hidden="true">
+            <svg class="ring-svg" viewBox="0 0 68 68">
+              <defs>
+                <linearGradient id="progress-ring-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#5b6cff"/>
+                  <stop offset="100%" stop-color="#22d3ee"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="34" cy="34" r="27"/>
+              <circle class="ring-fill" id="progress-ring-circle" cx="34" cy="34" r="27" stroke-dasharray="169.65" stroke-dashoffset="169.65" stroke="url(#progress-ring-grad)"/>
+            </svg>
+            <span class="ring-pct" id="progress-pct">0%</span>
+          </div>
+          <div class="progress-info">
+            <h2>Daily Progress</h2>
+            <p id="progress-summary">No tasks scheduled yet</p>
+          </div>
+        </div>
+
+        <div class="nm-card next-up-card" id="next-up-card">
+          <div class="next-up-top">
+            <span class="section-meta">Next up</span>
+            <span class="countdown-pill hidden" id="next-up-countdown">In 30m</span>
+          </div>
+          <div id="next-up-body">
+            <div class="next-up-title">Clear schedule ahead</div>
+            <div class="next-up-meta">No upcoming events</div>
+          </div>
+          <div class="mt-2" id="next-up-actions">
+            <button type="button" class="btn btn-sm" id="next-up-schedule-btn">Schedule event</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Due / Active Reminders Surface on Today -->
+      <div class="nm-card stagger-in hidden" id="today-reminders-card">
+        <div class="section-head">
+          <h2 class="section-title">
+            <svg class="icon" style="color: var(--danger);"><use href="#icon-bell"/></svg>
+            Reminders
+          </h2>
+          <button type="button" class="btn btn-sm" id="today-view-plan-btn">Manage</button>
+        </div>
+        <div id="today-reminders-list"></div>
+      </div>
+
+      <!-- Top Priorities -->
+      <div class="nm-card stagger-in">
+        <div class="section-head">
+          <h2 class="section-title">
+            <svg class="icon" style="color: var(--warning);"><use href="#icon-star"/></svg>
+            Top Priorities
+          </h2>
+          <button type="button" class="btn btn-sm" id="add-priority-quick-btn">+ Add</button>
+        </div>
+        <div id="today-priorities-list"></div>
+        <button type="button" class="btn btn-sm mt-2 hidden" id="toggle-all-priorities-btn">Show all priorities</button>
+      </div>
+
+      <!-- Today's Tasks -->
+      <div class="nm-card stagger-in">
+        <div class="section-head">
+          <h2 class="section-title">Tasks</h2>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="btn btn-sm" id="open-templates-btn" title="Insert from template">Templates</button>
+          </div>
+        </div>
+
+        <form id="today-quick-add-form" class="inline-add-form">
+          <label for="today-quick-add-input" class="sr-only">Quick add task</label>
+          <input type="text" id="today-quick-add-input" class="input-well flex-1" placeholder="Add a task… (#work !urgent)" autocomplete="off">
+          <button type="submit" class="btn btn-primary">Add</button>
+        </form>
+
+        <div class="pill-row" id="todo-filter-bar" role="group" aria-label="Filter tasks">
+          <button type="button" class="pill active" data-filter="all">All</button>
+          <button type="button" class="pill" data-filter="work">Work</button>
+          <button type="button" class="pill" data-filter="personal">Personal</button>
+          <button type="button" class="pill" data-filter="urgent">Urgent</button>
+          <button type="button" class="pill" data-filter="in_progress">In Progress</button>
+          <button type="button" class="pill" data-filter="dependent">Dependent</button>
+        </div>
+
+        <div id="today-todo-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PLAN ==================== -->
+    <section id="view-plan" class="view-panel" role="tabpanel" aria-labelledby="tab-plan">
+      <div class="nm-card stagger-in">
+        <div class="section-head">
+          <h2 class="section-title">
+            <svg class="icon" style="color: var(--danger);"><use href="#icon-bell"/></svg>
+            Reminders
+          </h2>
+          <span class="section-meta">Always visible until done</span>
+        </div>
+        <form id="plan-reminder-form" class="inline-add-form">
+          <label for="plan-reminder-input" class="sr-only">Pin a reminder</label>
+          <input type="text" id="plan-reminder-input" class="input-well flex-1" placeholder="Pin a crucial reminder…" autocomplete="off" required>
+          <button type="submit" class="btn btn-primary">Pin</button>
+        </form>
+        <div id="plan-reminders-list"></div>
+      </div>
+
+      <div class="nm-card stagger-in">
+        <div class="section-head">
+          <h2 class="section-title">
+            <svg class="icon" style="color: var(--accent-strong);"><use href="#icon-clock"/></svg>
+            Schedule Timeline
+          </h2>
+          <button type="button" class="btn btn-primary btn-sm" id="plan-add-event-btn">+ Event</button>
+        </div>
+        <div id="plan-timeline"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: NOTES ==================== -->
+    <section id="view-notes" class="view-panel" role="tabpanel" aria-labelledby="tab-notes">
+      <div class="nm-card stagger-in">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Notes</h2>
+            <span class="section-meta" id="notes-date-label">Today</span>
+          </div>
+          <span class="section-meta" id="notes-save-status" aria-live="polite">Saved</span>
+        </div>
+
+        <div class="segmented mb-3" role="tablist" aria-label="Note mode">
+          <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-note-mode="scratchpad" id="seg-scratchpad">Scratchpad</button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-note-mode="journal" id="seg-journal">Journal</button>
+        </div>
+
+        <label for="notes-textarea" class="sr-only">Write notes or journal entry</label>
+        <textarea id="notes-textarea" class="textarea-well" rows="12" placeholder="Jot down quick thoughts, links, or phone numbers…"></textarea>
+
+        <div class="notes-toolbar">
+          <span class="section-meta" id="notes-stats">0 words • 0 characters</span>
+          <div class="notes-actions">
+            <button type="button" class="btn btn-sm" id="notes-insert-time-btn">Insert time</button>
+            <button type="button" class="btn btn-sm" id="notes-copy-btn">
+              <svg class="icon"><use href="#icon-copy"/></svg>
+              Copy
+            </button>
+            <button type="button" class="btn btn-sm btn-danger" id="notes-clear-btn">Clear</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: REVIEW ==================== -->
+    <section id="view-review" class="view-panel" role="tabpanel" aria-labelledby="tab-review">
+      <div class="nm-card stagger-in">
+        <div class="section-head">
+          <h2 class="section-title">
+            <svg class="icon" style="color: var(--warning);"><use href="#icon-flame"/></svg>
+            Consistency &amp; Stats
+          </h2>
+          <span class="badge badge-work" id="streak-badge">0 day streak</span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-val" id="stat-today">0/0</div>
+            <div class="stat-label">Today</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-val" id="stat-week">0</div>
+            <div class="stat-label">This Week</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-val" id="stat-alltime">0</div>
+            <div class="stat-label">All Time</div>
+          </div>
+        </div>
+
+        <div class="section-meta mb-2">Weekly Activity</div>
+        <div class="week-strip" id="review-week-strip"></div>
+      </div>
+
+      <div class="nm-card stagger-in" id="weekly-review-card">
+        <div class="section-head">
+          <h2 class="section-title">Weekly Review</h2>
+          <span class="section-meta" id="weekly-review-range">This week</span>
+        </div>
+        <p class="text-sm text-muted mb-3" id="weekly-review-summary"></p>
+        <button type="button" class="btn btn-sm" id="start-weekly-reflection-btn">Write weekly reflection</button>
+      </div>
+
+      <div class="nm-card stagger-in">
+        <div class="section-head">
+          <h2 class="section-title">History by Date</h2>
+          <span class="section-meta" id="history-count-meta">0 days</span>
+        </div>
+        <div id="review-history-list"></div>
+      </div>
+
+      <div class="nm-card stagger-in">
+        <div class="section-head">
+          <h2 class="section-title">Backup &amp; Settings</h2>
+        </div>
+        <div class="stack-2">
+          <button type="button" class="btn" id="review-export-btn">Export JSON Backup</button>
+          <button type="button" class="btn" id="review-import-btn">Import JSON Backup</button>
+          <button type="button" class="btn" id="review-settings-btn">Preferences &amp; About</button>
         </div>
       </div>
     </section>
 
   </main>
 
-  <nav class="bottom-nav">
-    <button class="nav-tab active" data-target="view-todos">
-      <span class="tab-icon">📋</span>
-      <span>To-Dos</span>
-    </button>
-    <button class="nav-tab" data-target="view-priorities">
-      <span class="tab-icon">⭐</span>
-      <span>Priorities</span>
-    </button>
-    <button class="nav-tab" data-target="view-time">
-      <span class="tab-icon">📅</span>
-      <span>Calendar</span>
-    </button>
-    <button class="nav-tab" data-target="view-reminders">
-      <span class="tab-icon">🚨</span>
-      <span>Alerts</span>
-    </button>
-    <button class="nav-tab" data-target="view-notes">
-      <span class="tab-icon">📝</span>
-      <span>Notes</span>
-    </button>
-    <button class="nav-tab" data-target="view-journal">
-      <span class="tab-icon">📖</span>
-      <span>Journal</span>
-    </button>
-  </nav>
-
-  <script>
-    /* In-memory fallback if localStorage is blocked by sandboxed iframes */
-    const memoryStore = {};
-    const safeStorage = {
-      getItem: function(key) {
-        try {
-          if (typeof window !== 'undefined' && 'localStorage' in window && window.localStorage !== null) {
-            return window.localStorage.getItem(key);
-          }
-        } catch (e) {
-          /* Storage disabled or blocked in iframe sandbox */
-        }
-        return memoryStore[key] !== undefined ? memoryStore[key] : null;
-      },
-      setItem: function(key, val) {
-        try {
-          if (typeof window !== 'undefined' && 'localStorage' in window && window.localStorage !== null) {
-            window.localStorage.setItem(key, String(val));
-            return;
-          }
-        } catch (e) {
-          /* Storage disabled or blocked in iframe sandbox */
-        }
-        memoryStore[key] = String(val);
-      }
-    };
-
-    const STORAGE_PREFIX = "daily_planner_";
-    const getStorage = function(key, fallback) {
-      try {
-        const val = safeStorage.getItem(STORAGE_PREFIX + key);
-        return val ? JSON.parse(val) : fallback;
-      } catch (e) {
-        return fallback;
-      }
-    };
-    const setStorage = function(key, data) {
-      try {
-        safeStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(data));
-      } catch (e) {
-        console.error("Storage write error", e);
-      }
-    };
-
-    function formatLocalDate(d = new Date()) {
-      const year = d.getFullYear();
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${year}-${month}-${day}`;
-    }
-
-    const todayDateString = formatLocalDate(new Date());
-    let selectedDateString = todayDateString;
-
-    // Record of all recorded dates for the History browser
-    let allSavedDates = getStorage("all_dates_index", [todayDateString]);
-    if (!allSavedDates.includes(todayDateString)) {
-      allSavedDates.unshift(todayDateString);
-      setStorage("all_dates_index", allSavedDates);
-    }
-
-    // Load data for a specific date (with migration for first-time use)
-    function loadDayData(dateStr) {
-      let dayData = getStorage("date_" + dateStr, null);
-      if (!dayData) {
-        // If today and legacy data exists, migrate it
-        if (dateStr === todayDateString) {
-          const legacyTodos = getStorage("todos", null);
-          const legacyPriorities = getStorage("priorities", null);
-          const legacyEvents = getStorage("events", null);
-          const legacyScratch = safeStorage.getItem(STORAGE_PREFIX + "scratchpad");
-          const legacyJournal = safeStorage.getItem(STORAGE_PREFIX + "journal");
-
-          dayData = {
-            todos: legacyTodos || [],
-            priorities: legacyPriorities || [],
-            events: legacyEvents || [],
-            scratchpad: legacyScratch || "",
-            journal: legacyJournal || ""
-          };
-        } else {
-          dayData = {
-            todos: [],
-            priorities: [],
-            events: [],
-            scratchpad: "",
-            journal: ""
-          };
-        }
-      }
-      return dayData;
-    }
-
-    function saveDayData(dateStr, data) {
-      setStorage("date_" + dateStr, data);
-      if (!allSavedDates.includes(dateStr)) {
-        allSavedDates.push(dateStr);
-        allSavedDates.sort((a, b) => b.localeCompare(a));
-        setStorage("all_dates_index", allSavedDates);
-      }
-    }
-
-    // Active in-memory state for selected day
-    let currentDayData = loadDayData(selectedDateString);
-    let todos = currentDayData.todos || [];
-    let priorities = currentDayData.priorities || [];
-    let events = currentDayData.events || [];
-    let reminders = getStorage("reminders", []); // Global sticky alerts
-    let activeTodoFilter = "all";
-
-    function syncCurrentDayData() {
-      currentDayData.todos = todos;
-      currentDayData.priorities = priorities;
-      currentDayData.events = events;
-      if (scratchPad) currentDayData.scratchpad = scratchPad.value;
-      if (journalPad) currentDayData.journal = journalPad.value;
-      saveDayData(selectedDateString, currentDayData);
-    }
-
-    const showToast = function(text) {
-      const toast = document.getElementById("toast");
-      if (!toast) return;
-      toast.textContent = text;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 1800);
-    };
-
-    function escapeHtml(str) {
-      if (!str) return "";
-      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
-    const themeBtn = document.getElementById("theme-btn");
-    const currentTheme = safeStorage.getItem("app_theme") || "light";
-    document.documentElement.setAttribute("data-theme", currentTheme);
-
-    if (themeBtn) {
-      themeBtn.addEventListener("click", function() {
-        const nowTheme = document.documentElement.getAttribute("data-theme");
-        const nextTheme = nowTheme === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", nextTheme);
-        safeStorage.setItem("app_theme", nextTheme);
-      });
-    }
-
-    const currentDateLabel = document.getElementById("current-date-label");
-    const nativeDateInput = document.getElementById("native-date-input");
-    const todayJumpBtn = document.getElementById("today-jump-btn");
-    const pastDateBanner = document.getElementById("past-date-banner");
-    const pastBannerText = document.getElementById("past-banner-text");
-    const notesDateTag = document.getElementById("notes-date-tag");
-    const journalDateTag = document.getElementById("journal-date-tag");
-
-    function updateDateDisplay() {
-      const [year, month, day] = selectedDateString.split("-").map(Number);
-      const d = new Date(year, month - 1, day);
-      const isToday = selectedDateString === todayDateString;
-
-      const dateStr = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-      
-      if (currentDateLabel) {
-        currentDateLabel.textContent = isToday ? `Today (${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })})` : dateStr;
-      }
-      if (nativeDateInput) {
-        nativeDateInput.value = selectedDateString;
-      }
-      if (todayJumpBtn) {
-        todayJumpBtn.style.display = isToday ? "none" : "inline-flex";
-      }
-
-      if (pastDateBanner) {
-        if (selectedDateString < todayDateString) {
-          pastDateBanner.classList.add("show");
-          if (pastBannerText) pastBannerText.textContent = `📅 Past Notes: ${dateStr}`;
-        } else if (selectedDateString > todayDateString) {
-          pastDateBanner.classList.add("show");
-          if (pastBannerText) pastBannerText.textContent = `🔮 Planning Ahead: ${dateStr}`;
-        } else {
-          pastDateBanner.classList.remove("show");
-        }
-      }
-
-      const tagText = isToday ? "Today" : dateStr;
-      if (notesDateTag) notesDateTag.textContent = tagText;
-      if (journalDateTag) journalDateTag.textContent = tagText;
-
-      const eventDateInput = document.getElementById("event-date");
-      if (eventDateInput) eventDateInput.value = selectedDateString;
-    }
-
-    function switchDate(newDateString) {
-      // Save current date's unsaved text fields first
-      if (scratchPad) currentDayData.scratchpad = scratchPad.value;
-      if (journalPad) currentDayData.journal = journalPad.value;
-      saveDayData(selectedDateString, currentDayData);
-
-      // Switch to new date
-      selectedDateString = newDateString;
-      currentDayData = loadDayData(selectedDateString);
-
-      todos = currentDayData.todos || [];
-      priorities = currentDayData.priorities || [];
-      events = currentDayData.events || [];
-
-      if (scratchPad) scratchPad.value = currentDayData.scratchpad || "";
-      if (journalPad) {
-        journalPad.value = currentDayData.journal || "";
-        if (typeof updateJournalStats === "function") updateJournalStats();
-      }
-
-      updateDateDisplay();
-      renderTodos();
-      renderPriorities();
-      renderEvents();
-      showToast(`Loaded ${selectedDateString}`);
-    }
-
-    window.jumpToToday = () => {
-      switchDate(todayDateString);
-    };
-
-    if (todayJumpBtn) {
-      todayJumpBtn.addEventListener("click", window.jumpToToday);
-    }
-
-    const prevDayBtn = document.getElementById("prev-day-btn");
-    if (prevDayBtn) {
-      prevDayBtn.addEventListener("click", () => {
-        const [y, m, d] = selectedDateString.split("-").map(Number);
-        const prev = new Date(y, m - 1, d - 1);
-        switchDate(formatLocalDate(prev));
-      });
-    }
-
-    const nextDayBtn = document.getElementById("next-day-btn");
-    if (nextDayBtn) {
-      nextDayBtn.addEventListener("click", () => {
-        const [y, m, d] = selectedDateString.split("-").map(Number);
-        const next = new Date(y, m - 1, d + 1);
-        switchDate(formatLocalDate(next));
-      });
-    }
-
-    if (nativeDateInput) {
-      nativeDateInput.addEventListener("change", (e) => {
-        if (e.target.value) {
-          switchDate(e.target.value);
-        }
-      });
-    }
-
-    const historyModal = document.getElementById("history-modal");
-    const historyModalBtn = document.getElementById("history-modal-btn");
-    const closeHistoryBtn = document.getElementById("close-history-btn");
-    const historyModalList = document.getElementById("history-modal-list");
-
-    function openHistoryModal() {
-      if (!historyModal || !historyModalList) return;
-      historyModalList.innerHTML = "";
-
-      // Ensure all saved dates are listed
-      allSavedDates.sort((a, b) => b.localeCompare(a));
-
-      if (allSavedDates.length === 0) {
-        historyModalList.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 20px;">No saved history yet.</div>`;
-      } else {
-        allSavedDates.forEach(dt => {
-          const data = loadDayData(dt);
-          const [y, m, d] = dt.split("-").map(Number);
-          const prettyDate = new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-          const isSelected = dt === selectedDateString;
-          const isToday = dt === todayDateString;
-
-          const todoCount = (data.todos || []).length;
-          const hasNotes = Boolean((data.scratchpad || "").trim());
-          const hasJournal = Boolean((data.journal || "").trim());
-
-          const tags = [];
-          if (isToday) tags.push('<span style="color:var(--primary); font-weight:700;">Today</span>');
-          if (todoCount > 0) tags.push(`📋 ${todoCount} tasks`);
-          if (hasNotes) tags.push('📝 Notes');
-          if (hasJournal) tags.push('📖 Journal');
-          if (tags.length === 0) tags.push('<span style="color:var(--text-muted);">Blank entry</span>');
-
-          const item = document.createElement("div");
-          item.className = `date-history-item ${isSelected ? 'current-active' : ''}`;
-          item.innerHTML = `
-            <div>
-              <div style="font-weight: 600; font-size: 13px;">${prettyDate}</div>
-              <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
-                ${tags.join(' • ')}
-              </div>
-            </div>
-            <button class="btn btn-secondary btn-sm" style="font-size: 11px;">View</button>
-          `;
-          item.addEventListener("click", () => {
-            historyModal.classList.remove("open");
-            switchDate(dt);
-          });
-          historyModalList.appendChild(item);
-        });
-      }
-
-      historyModal.classList.add("open");
-    }
-
-    if (historyModalBtn) historyModalBtn.addEventListener("click", openHistoryModal);
-    if (closeHistoryBtn) closeHistoryBtn.addEventListener("click", () => historyModal.classList.remove("open"));
-    if (historyModal) {
-      historyModal.addEventListener("click", (e) => {
-        if (e.target === historyModal) historyModal.classList.remove("open");
-      });
-    }
-
-    const today = new Date();
-    const eventDateInput = document.getElementById("event-date");
-    if (eventDateInput) {
-      eventDateInput.value = selectedDateString;
-    }
-
-    const tabs = document.querySelectorAll(".nav-tab");
-    const views = document.querySelectorAll(".section-view");
-
-    tabs.forEach(tab => {
-      tab.addEventListener("click", () => {
-        tabs.forEach(t => t.classList.remove("active"));
-        views.forEach(v => v.classList.remove("active"));
-
-        tab.classList.add("active");
-        const targetId = tab.getAttribute("data-target");
-        const targetView = document.getElementById(targetId);
-        if (targetView) targetView.classList.add("active");
-        window.scrollTo({ top: 0, behavior: 'auto' });
-      });
-    });
-
-    const todoListEl = document.getElementById("todo-list");
-    const todoForm = document.getElementById("todo-form");
-
-    function renderTodos() {
-      if (!todoListEl) return;
-      todoListEl.innerHTML = "";
-      
-      const filtered = todos.filter(t => {
-        if (activeTodoFilter === "all") return true;
-        if (activeTodoFilter === "work" || activeTodoFilter === "personal") return t.category === activeTodoFilter;
-        return t.type === activeTodoFilter;
-      });
-
-      if (filtered.length === 0) {
-        todoListEl.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 24px 0; font-size: 13px;">No tasks in this view. Add one above!</div>`;
-        return;
-      }
-
-      filtered.forEach(todo => {
-        const item = document.createElement("div");
-        item.className = `todo-item ${todo.completed ? 'todo-completed' : ''}`;
-
-        let subtasksHtml = "";
-        if (todo.subtasks && todo.subtasks.length > 0) {
-          subtasksHtml = todo.subtasks.map((st, sIdx) => `
-            <div class="subtask-item ${st.completed ? 'subtask-completed' : ''}">
-              <input type="checkbox" ${st.completed ? 'checked' : ''} onchange="toggleSubtask('${todo.id}', ${sIdx})" style="accent-color: var(--primary);">
-              <span style="flex: 1;">${escapeHtml(st.text)}</span>
-              <button type="button" class="btn btn-secondary btn-sm" style="padding: 1px 5px; font-size: 10px;" onclick="deleteSubtask('${todo.id}', ${sIdx})">×</button>
-            </div>
-          `).join('');
-        }
-
-        item.innerHTML = `
-          <div class="todo-header">
-            <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''} onchange="toggleTodo('${todo.id}')">
-            <div class="todo-text-wrap">
-              <div class="todo-title">${escapeHtml(todo.title)}</div>
-              <div class="todo-meta">
-                <select class="badge badge-${todo.category} badge-select" onchange="updateTodoCategory('${todo.id}', this.value)" title="Change category">
-                  <option value="work" ${todo.category === 'work' ? 'selected' : ''}>💼 Work</option>
-                  <option value="personal" ${todo.category === 'personal' ? 'selected' : ''}>🏠 Personal</option>
-                </select>
-                <select class="badge badge-${todo.type} badge-select" onchange="updateTodoStatus('${todo.id}', this.value)" title="Change status">
-                  <option value="in_progress" ${todo.type === 'in_progress' ? 'selected' : ''}>🔄 In Progress</option>
-                  <option value="urgent" ${todo.type === 'urgent' ? 'selected' : ''}>🔥 Urgent</option>
-                  <option value="dependent" ${todo.type === 'dependent' ? 'selected' : ''}>⏳ Dependent</option>
-                </select>
-                <span style="font-size: 11px; color: var(--text-muted); margin-left: 4px; align-self: center;">
-                  ${(todo.subtasks || []).filter(s => s.completed).length}/${(todo.subtasks || []).length} done
-                </span>
-              </div>
-            </div>
-            <div class="todo-actions">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSubtaskInput('${todo.id}')" title="Add Subtask">+Sub</button>
-              <button type="button" class="btn btn-secondary btn-sm" style="color: var(--danger);" onclick="deleteTodo('${todo.id}')">✕</button>
-            </div>
-          </div>
-
-          <div class="subtasks-container" id="sub-wrap-${todo.id}">
-            ${subtasksHtml}
-            <div class="subtask-input-row" id="sub-input-row-${todo.id}" style="${(todo.subtasks && todo.subtasks.length > 0) ? '' : 'display:none;'}">
-              <input type="text" class="input-field" id="sub-input-${todo.id}" placeholder="New subtask..." style="padding: 4px 8px; font-size: 12px;">
-              <button type="button" class="btn btn-sm" onclick="addSubtask('${todo.id}')">Add</button>
-            </div>
-          </div>
-        `;
-        todoListEl.appendChild(item);
-      });
-    }
-
-    if (todoForm) {
-      todoForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const input = document.getElementById("todo-input");
-        const category = document.getElementById("todo-category").value;
-        const type = document.getElementById("todo-type").value;
-        if (!input || !input.value.trim()) return;
-
-        todos.unshift({
-          id: Date.now().toString(),
-          title: input.value.trim(),
-          category,
-          type,
-          completed: false,
-          subtasks: []
-        });
-
-        syncCurrentDayData();
-        input.value = "";
-        renderTodos();
-        showToast("To-do added");
-      });
-    }
-
-    window.toggleTodo = (id) => {
-      todos = todos.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
-      syncCurrentDayData();
-      renderTodos();
-    };
-
-    window.deleteTodo = (id) => {
-      todos = todos.filter(t => t.id !== id);
-      syncCurrentDayData();
-      renderTodos();
-    };
-
-    window.updateTodoStatus = (id, newType) => {
-      todos = todos.map(t => t.id === id ? { ...t, type: newType } : t);
-      syncCurrentDayData();
-      renderTodos();
-      showToast("Status updated");
-    };
-
-    window.updateTodoCategory = (id, newCat) => {
-      todos = todos.map(t => t.id === id ? { ...t, category: newCat } : t);
-      syncCurrentDayData();
-      renderTodos();
-      showToast("Category updated");
-    };
-
-    window.toggleSubtaskInput = (todoId) => {
-      const row = document.getElementById(`sub-input-row-${todoId}`);
-      if (row) {
-        row.style.display = row.style.display === "none" ? "flex" : "none";
-        if (row.style.display === "flex") {
-          const inp = document.getElementById(`sub-input-${todoId}`);
-          if (inp) inp.focus();
-        }
-      }
-    };
-
-    window.addSubtask = (todoId) => {
-      const inp = document.getElementById(`sub-input-${todoId}`);
-      if (!inp || !inp.value.trim()) return;
-      const text = inp.value.trim();
-
-      todos = todos.map(t => {
-        if (t.id === todoId) {
-          const currentSubs = t.subtasks || [];
-          return { ...t, subtasks: [...currentSubs, { text, completed: false }] };
-        }
-        return t;
-      });
-
-      syncCurrentDayData();
-      renderTodos();
-    };
-
-    window.toggleSubtask = (todoId, index) => {
-      todos = todos.map(t => {
-        if (t.id === todoId && t.subtasks) {
-          const updatedSubs = [...t.subtasks];
-          if (updatedSubs[index]) {
-            updatedSubs[index].completed = !updatedSubs[index].completed;
-          }
-          return { ...t, subtasks: updatedSubs };
-        }
-        return t;
-      });
-      syncCurrentDayData();
-      renderTodos();
-    };
-
-    window.deleteSubtask = (todoId, index) => {
-      todos = todos.map(t => {
-        if (t.id === todoId && t.subtasks) {
-          const updatedSubs = t.subtasks.filter((_, idx) => idx !== index);
-          return { ...t, subtasks: updatedSubs };
-        }
-        return t;
-      });
-      syncCurrentDayData();
-      renderTodos();
-    };
-
-    document.querySelectorAll(".filter-pill").forEach(pill => {
-      pill.addEventListener("click", () => {
-        document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
-        pill.classList.add("active");
-        activeTodoFilter = pill.getAttribute("data-filter") || "all";
-        renderTodos();
-      });
-    });
-
-    const priorityListEl = document.getElementById("priority-list");
-    const priorityForm = document.getElementById("priority-form");
-
-    function renderPriorities() {
-      if (!priorityListEl) return;
-      priorityListEl.innerHTML = "";
-      if (priorities.length === 0) {
-        priorityListEl.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 18px 0; font-size: 13px;">No priority items yet.</div>`;
-        return;
-      }
-
-      priorities.forEach((p, idx) => {
-        const item = document.createElement("div");
-        item.className = "priority-item";
-        item.innerHTML = `
-          <button type="button" class="star-btn ${p.starred ? 'starred' : ''}" onclick="togglePriorityStar(${idx})">★</button>
-          <input type="checkbox" ${p.completed ? 'checked' : ''} onchange="togglePriorityCheck(${idx})" style="accent-color: var(--primary);">
-          <span style="flex:1; font-weight: 500; font-size: 14px; ${p.completed ? 'text-decoration: line-through; color: var(--text-muted);' : ''}">${escapeHtml(p.text)}</span>
-          <button type="button" class="btn btn-secondary btn-sm" style="color: var(--danger);" onclick="deletePriority(${idx})">✕</button>
-        `;
-        priorityListEl.appendChild(item);
-      });
-    }
-
-    if (priorityForm) {
-      priorityForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const input = document.getElementById("priority-input");
-        if (!input || !input.value.trim()) return;
-        priorities.push({
-          text: input.value.trim(),
-          completed: false,
-          starred: true
-        });
-        syncCurrentDayData();
-        input.value = "";
-        renderPriorities();
-        showToast("Priority added");
-      });
-    }
-
-    window.togglePriorityStar = (idx) => {
-      if (!priorities[idx]) return;
-      priorities[idx].starred = !priorities[idx].starred;
-      priorities.sort((a, b) => (b.starred ? 1 : 0) - (a.starred ? 1 : 0));
-      syncCurrentDayData();
-      renderPriorities();
-    };
-
-    window.togglePriorityCheck = (idx) => {
-      if (!priorities[idx]) return;
-      priorities[idx].completed = !priorities[idx].completed;
-      syncCurrentDayData();
-      renderPriorities();
-    };
-
-    window.deletePriority = (idx) => {
-      priorities.splice(idx, 1);
-      syncCurrentDayData();
-      renderPriorities();
-    };
-
-    const eventListEl = document.getElementById("event-list");
-    const eventForm = document.getElementById("event-form");
-
-    function formatGCalDate(dateStr, timeStr) {
-      const cleanDate = dateStr.replace(/-/g, "");
-      const cleanTime = timeStr.replace(/:/g, "") + "00";
-      return `${cleanDate}T${cleanTime}`;
-    }
-
-    function createGoogleCalendarUrl(event) {
-      try {
-        const startIso = formatGCalDate(event.date, event.time);
-        const [hours, mins] = event.time.split(":").map(Number);
-        const endHour = (hours + 1) % 24;
-        const endHourStr = (endHour < 10 ? "0" : "") + endHour;
-        const endIso = formatGCalDate(event.date, `${endHourStr}:${mins < 10 ? '0' : ''}${mins}`);
-
-        const baseUrl = "https://calendar.google.com/calendar/render?action=TEMPLATE";
-        const params = new URLSearchParams({
-          text: event.title,
-          dates: `${startIso}/${endIso}`,
-          details: event.details || "Created via Daily Planner App"
-        });
-        return `${baseUrl}&${params.toString()}`;
-      } catch (err) {
-        return "https://calendar.google.com";
-      }
-    }
-
-    function renderEvents() {
-      if (!eventListEl) return;
-      eventListEl.innerHTML = "";
-      if (events.length === 0) {
-        eventListEl.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 18px 0; font-size: 13px;">No scheduled events.</div>`;
-        return;
-      }
-
-      events.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-
-      events.forEach((ev, idx) => {
-        const item = document.createElement("div");
-        item.className = "card";
-        item.style.marginBottom = "8px";
-        const gcalUrl = createGoogleCalendarUrl(ev);
-
-        item.innerHTML = `
-          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-            <div>
-              <div style="font-weight: 600; font-size: 14px;">${escapeHtml(ev.title)}</div>
-              <div style="font-size: 12px; color: var(--primary); font-weight: 500; margin-top: 2px;">
-                🕒 ${escapeHtml(ev.date)} at ${escapeHtml(ev.time)}
-              </div>
-              ${ev.details ? `<div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">${escapeHtml(ev.details)}</div>` : ''}
-            </div>
-            <button type="button" class="btn btn-secondary btn-sm" style="color: var(--danger);" onclick="deleteEvent(${idx})">✕</button>
-          </div>
-          <div style="margin-top: 10px; display: flex; gap: 8px;">
-            <a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="text-decoration: none;">
-              📅 Sync to Google Calendar
-            </a>
-          </div>
-        `;
-        eventListEl.appendChild(item);
-      });
-    }
-
-    if (eventForm) {
-      eventForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const titleEl = document.getElementById("event-title");
-        const dateEl = document.getElementById("event-date");
-        const timeEl = document.getElementById("event-time");
-        const descEl = document.getElementById("event-desc");
-
-        const title = titleEl ? titleEl.value.trim() : "";
-        const date = dateEl ? dateEl.value : selectedDateString;
-        const time = timeEl ? timeEl.value : "";
-        const details = descEl ? descEl.value.trim() : "";
-
-        if (!title || !date || !time) return;
-
-        events.push({ title, date, time, details });
-        syncCurrentDayData();
-        renderEvents();
-        eventForm.reset();
-        if (dateEl) dateEl.value = selectedDateString;
-        showToast("Event saved");
-      });
-    }
-
-    window.deleteEvent = (idx) => {
-      events.splice(idx, 1);
-      syncCurrentDayData();
-      renderEvents();
-    };
-
-    const reminderListEl = document.getElementById("reminder-list");
-    const reminderForm = document.getElementById("reminder-form");
-
-    function renderReminders() {
-      if (!reminderListEl) return;
-      reminderListEl.innerHTML = "";
-      if (reminders.length === 0) {
-        reminderListEl.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 18px 0; font-size: 13px;">No critical reminders right now.</div>`;
-        return;
-      }
-
-      reminders.forEach((r, idx) => {
-        const item = document.createElement("div");
-        item.className = "reminder-card";
-        item.innerHTML = `
-          <div style="display: flex; align-items: center; gap: 8px; flex: 1;">
-            <span style="font-size: 16px;">⚠️</span>
-            <span style="font-weight: 600; font-size: 13px;">${escapeHtml(r.text)}</span>
-          </div>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="deleteReminder(${idx})">Done</button>
-        `;
-        reminderListEl.appendChild(item);
-      });
-    }
-
-    if (reminderForm) {
-      reminderForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const inp = document.getElementById("reminder-input");
-        if (!inp || !inp.value.trim()) return;
-
-        reminders.push({ text: inp.value.trim(), created: Date.now() });
-        setStorage("reminders", reminders);
-        inp.value = "";
-        renderReminders();
-        showToast("Pinned to Don't Forget");
-      });
-    }
-
-    window.deleteReminder = (idx) => {
-      reminders.splice(idx, 1);
-      setStorage("reminders", reminders);
-      renderReminders();
-    };
-
-    const scratchPad = document.getElementById("quick-note-pad");
-    const scratchStatus = document.getElementById("scratch-status");
-    if (scratchPad) {
-      scratchPad.value = currentDayData.scratchpad || "";
-      let scratchTimer = null;
-      scratchPad.addEventListener("input", () => {
-        if (scratchStatus) scratchStatus.textContent = "Typing...";
-        clearTimeout(scratchTimer);
-        scratchTimer = setTimeout(() => {
-          syncCurrentDayData();
-          if (scratchStatus) scratchStatus.textContent = "Auto-saved";
-        }, 500);
-      });
-    }
-
-    const clearScratchBtn = document.getElementById("clear-scratch-btn");
-    if (clearScratchBtn && scratchPad) {
-      clearScratchBtn.addEventListener("click", () => {
-        scratchPad.value = "";
-        syncCurrentDayData();
-        if (scratchStatus) scratchStatus.textContent = "Cleared";
-      });
-    }
-
-    const journalPad = document.getElementById("journal-pad");
-    const journalStats = document.getElementById("journal-stats");
-    let updateJournalStats = function() {};
-
-    if (journalPad) {
-      journalPad.value = currentDayData.journal || "";
-
-      updateJournalStats = function() {
-        if (!journalStats) return;
-        const text = journalPad.value.trim();
-        const chars = text.length;
-        const words = text ? text.split(/\s+/).length : 0;
-        journalStats.textContent = `${words} words • ${chars} characters`;
-      };
-      updateJournalStats();
-
-      let journalTimer = null;
-      journalPad.addEventListener("input", () => {
-        updateJournalStats();
-        clearTimeout(journalTimer);
-        journalTimer = setTimeout(() => {
-          syncCurrentDayData();
-        }, 500);
-      });
-
-      const insertTimeBtn = document.getElementById("insert-journal-time-btn");
-      if (insertTimeBtn) {
-        insertTimeBtn.addEventListener("click", () => {
-          const timeStr = `\n\n--- ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ---\n`;
-          journalPad.value += timeStr;
-          journalPad.dispatchEvent(new Event('input'));
-          journalPad.focus();
-        });
-      }
-
-      const copyJournalBtn = document.getElementById("copy-journal-btn");
-      if (copyJournalBtn) {
-        copyJournalBtn.addEventListener("click", () => {
-          try {
-            journalPad.select();
-            document.execCommand("copy");
-            showToast("Journal copied to clipboard");
-          } catch (err) {
-            showToast("Copy not allowed in this window");
-          }
-        });
-      }
-    }
-
-    const backupBtn = document.getElementById("backup-btn");
-    if (backupBtn) {
-      backupBtn.addEventListener("click", () => {
-        try {
-          syncCurrentDayData();
-          const allData = {};
-          allSavedDates.forEach(d => {
-            allData[d] = loadDayData(d);
-          });
-
-          const fullBackup = {
-            allDates: allSavedDates,
-            days: allData,
-            reminders: reminders,
-            backupDate: new Date().toISOString()
-          };
-          const blob = new Blob([JSON.stringify(fullBackup, null, 2)], { type: "application/json" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = `daily-planner-backup-${selectedDateString}.json`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          showToast("Backup file downloaded");
-        } catch (e) {
-          showToast("Export not supported in this frame");
-        }
-      });
-    }
-
-    updateDateDisplay();
-    renderTodos();
-    renderPriorities();
-    renderEvents();
-    renderReminders();
-  </script>
+  <!-- Floating Action Button (Quick Capture) -->
+  <button type="button" class="fab" id="fab-capture" aria-label="Quick capture" title="Quick capture (+)">
+    <svg class="icon icon-lg"><use href="#icon-plus"/></svg>
+  </button>
+
+  <!-- Floating Bottom Tab Bar (4 Tabs) -->
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav" role="tablist" aria-label="Main navigation">
+      <button type="button" class="nav-tab active" role="tab" aria-selected="true" id="tab-today" data-view="today">
+        <svg class="icon"><use href="#icon-today"/></svg>
+        <span>Today</span>
+      </button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" id="tab-plan" data-view="plan">
+        <svg class="icon"><use href="#icon-plan"/></svg>
+        <span>Plan</span>
+      </button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" id="tab-notes" data-view="notes">
+        <svg class="icon"><use href="#icon-notes"/></svg>
+        <span>Notes</span>
+      </button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" id="tab-review" data-view="review">
+        <svg class="icon"><use href="#icon-review"/></svg>
+        <span>Review</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Reusable Sheet / Modal Overlay -->
+  <div class="overlay-backdrop" id="overlay-backdrop" aria-hidden="true">
+    <div class="sheet-panel" id="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="sheet-title">Dialog</h2>
+        <button type="button" class="icon-btn" id="sheet-close-btn" aria-label="Close dialog">
+          <svg class="icon"><use href="#icon-x"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body" id="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for JSON Import -->
+  <input type="file" id="import-file-input" accept=".json,application/json" class="sr-only">
+
+  <!-- Toast Notification with Optional Undo -->
+  <div class="toast-container" id="toast-container" role="status" aria-live="polite">
+    <span class="toast-msg" id="toast-msg">Saved</span>
+    <button type="button" class="toast-undo-btn hidden" id="toast-undo-btn">Undo</button>
+  </div>
+
+  <script src="./app.js" defer></script>
 </body>
 </html>
